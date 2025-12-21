@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Upload · File Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-b from-slate-50 to-white flex items-center justify-center"
+  >
+    <div
+      class="w-full max-w-2xl mx-4 p-8 bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-gray-100"
+    >
+      <div class="flex items-center justify-between mb-6">
+        <h1 class="text-2xl font-extrabold text-slate-800">Upload a file</h1>
+        <a
+          href="{{ url_for('home') }}"
+          class="text-sm text-slate-600 hover:text-sky-600"
+        >
+          Back
+        </a>
+      </div>
+
+      <form
+        id="uploadForm"
+        action="{{ url_for('upload') }}"
+        method="post"
+        enctype="multipart/form-data"
+        class="space-y-6"
+      >
+        <label for="file" class="block">
+          <div
+            id="dropZone"
+            class="flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-lg cursor-pointer hover:border-sky-400 transition-colors"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-10 w-10 text-sky-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="1.5"
+                d="M7 16v-4a4 4 0 018 0v4m-5 4h6"
+              />
+            </svg>
+            <p class="mt-4 text-sm text-slate-600">
+              Drag & drop a file here, or click to browse
+            </p>
+            <p class="mt-1 text-xs text-slate-400">
+              Only plain text files (UTF-8). Max recommended size 2MB for demo.
+            </p>
+          </div>
+          <input
+            id="file"
+            name="file"
+            type="file"
+            accept=".txt,text/plain"
+            class="sr-only"
+          />
+        </label>
+
+        <div class="flex items-center gap-3">
+          <button
+            type="submit"
+            class="px-5 py-2 bg-sky-600 text-white rounded-lg font-medium shadow hover:bg-sky-700"
+          >
+            Upload file
+          </button>
+          <button
+            type="button"
+            id="clearBtn"
+            class="px-4 py-2 border rounded-lg text-sm text-slate-600 hover:bg-slate-50"
+          >
+            Clear
+          </button>
+          <div id="fileMeta" class="ml-auto text-sm text-slate-500"></div>
+        </div>
+      </form>
+
+      <div
+        id="result"
+        class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-100 text-slate-700 hidden"
+      ></div>
+    </div>
+
+    <script>
+      const dropZone = document.getElementById("dropZone");
+      const fileInput = document.getElementById("file");
+      const fileMeta = document.getElementById("fileMeta");
+      const clearBtn = document.getElementById("clearBtn");
+      const result = document.getElementById("result");
+
+      dropZone.addEventListener("click", () => fileInput.click());
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.add("border-sky-400", "bg-sky-50");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        dropZone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove("border-sky-400", "bg-sky-50");
+        });
+      });
+
+      dropZone.addEventListener("drop", (e) => {
+        const dt = e.dataTransfer;
+        if (dt && dt.files && dt.files.length) {
+          // input.files is read-only in many browsers — populate via DataTransfer when available
+          try {
+            const transfer = new DataTransfer();
+            for (let i = 0; i < dt.files.length; i++)
+              transfer.items.add(dt.files[i]);
+            fileInput.files = transfer.files;
+          } catch (err) {
+            // Fallback: if DataTransfer isn't available, proceed by submitting FormData directly
+            // (we'll show file meta and let the submit handler read from dt.files)
+            fileInput._fallbackFiles = dt.files;
+          }
+          const f =
+            (fileInput.files && fileInput.files[0]) ||
+            (fileInput._fallbackFiles && fileInput._fallbackFiles[0]);
+          if (f) updateMeta(f);
+        }
+      });
+
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files && e.target.files[0]) {
+          updateMeta(e.target.files[0]);
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        // Clearing programmatically: replace input with a new one to ensure files cleared in all browsers
+        const newInput = fileInput.cloneNode();
+        newInput.id = fileInput.id;
+        newInput.name = fileInput.name;
+        newInput.type = "file";
+        newInput.accept = fileInput.accept;
+        fileInput.parentNode.replaceChild(newInput, fileInput);
+
+        // re-bind references and listeners
+        fileInput = document.getElementById("file");
+        fileInput.addEventListener("change", (e) => {
+          if (e.target.files && e.target.files[0])
+            updateMeta(e.target.files[0]);
+        });
+
+        fileMeta.textContent = "";
+        result.classList.add("hidden");
+        result.textContent = "";
+      });
+
+      function updateMeta(file) {
+        fileMeta.textContent = `${file.name} — ${(file.size / 1024).toFixed(
+          1
+        )} KB`;
+      }
+
+      // Optional: intercept response and show result without leaving page (progressive enhancement)
+      const form = document.getElementById("uploadForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        // Use the actual File object either from the input or from the fallback stored earlier
+        const f =
+          (fileInput.files && fileInput.files[0]) ||
+          (fileInput._fallbackFiles && fileInput._fallbackFiles[0]);
+        if (!f) return alert("Please select a file first");
+
+        const formData = new FormData();
+        formData.append("file", f, f.name);
+
+        try {
+          const res = await fetch(form.action, {
+            method: "POST",
+            body: formData,
+          });
+          const text = await res.text();
+          result.textContent = text;
+          result.classList.remove("hidden");
+          if (!res.ok) result.classList.add("text-red-600");
+          else result.classList.remove("text-red-600");
+        } catch (err) {
+          result.textContent = "Upload failed — " + err.message;
+          result.classList.remove("hidden");
+          result.classList.add("text-red-600");
+        }
+      });
+    </script>
+  </body>
+</html>

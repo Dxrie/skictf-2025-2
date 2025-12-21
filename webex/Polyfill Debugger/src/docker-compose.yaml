@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    ports:
+      - "12000:12000"
+    read_only: true 
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL

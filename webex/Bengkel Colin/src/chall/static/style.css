@@ -1,0 +1,4 @@
+body { font-family: system-ui, sans-serif; background: #f6f8fa; }
+.container { max-width: 800px; margin: 2rem auto; padding: 1rem; background: white; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+.flashes { color: green; list-style: none; padding: 0; }
+.post-form input { width: 100%; max-width: 400px; margin: .25rem 0; padding: .4rem; }

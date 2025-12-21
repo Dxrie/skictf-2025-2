@@ -1,0 +1,12 @@
+version: '3.8'
+networks:
+  limitless:
+    name: limitless
+    driver: bridge
+services:
+  limitless:
+    build: .
+    ports:
+      - "1004:1004"
+    read_only: true
+    restart: unless-stopped

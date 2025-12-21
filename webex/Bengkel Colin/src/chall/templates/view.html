@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Messages (room {{ room_id }})</h2>
+  <ul>
+    {% for m in messages %}
+      <li><strong>{{ m.username|e }}</strong>: {{ m.message }}</li>
+    {% endfor %}
+  </ul>
+
+  <hr/>
+  <a href="{{ url_for('chat', room_id=room_id) }}">Back to post</a>
+{% endblock %}
+

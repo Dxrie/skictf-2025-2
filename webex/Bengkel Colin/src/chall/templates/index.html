@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Room of Echoes — Start a private chat</h2>
+  <form action="/start" method="POST">
+    <button type="submit">Start Chat</button>
+  </form>
+  <p>Each chat is a unique room — other players won't see your messages unless you share the URL.</p>
+{% endblock %}

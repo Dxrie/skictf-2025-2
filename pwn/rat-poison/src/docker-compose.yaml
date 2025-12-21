@@ -1,0 +1,12 @@
+version: '3.8'
+networks:
+  rat-poison:
+    name: rat-poison
+    driver: bridge
+services:
+  rat-poison:
+    build: .
+    ports:
+      - "1009:1009"
+    read_only: true
+    restart: unless-stopped

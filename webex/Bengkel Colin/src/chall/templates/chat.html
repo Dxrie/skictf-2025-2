@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+  <h2>Chat Room: {{ room_id }}</h2>
+  <form action="{{ url_for('chat', room_id=room_id) }}" method="POST" class="post-form">
+    <label>Username: <input name="username" /></label><br/>
+    <label>Message: <input name="message" /></label><br/>
+    <button type="submit">Post</button>
+  </form>
+
+  <hr/>
+  <a href="{{ url_for('view', room_id=room_id) }}">View messages (this room)</a>
+{% endblock %}
+
